@@ -1,6 +1,6 @@
 # NotiRadar
 
-[![Android CI](https://github.com/cyx1888/NotiRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/cyx1888/NotiRadar/actions/workflows/ci.yml)
+[![Android CI](https://github.com/cyx1888/mobile-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/cyx1888/mobile-agent/actions/workflows/ci.yml)
 
 NotiRadar 是 Android 通知整理工具。v0.1 内测版从微信、QQ、钉钉、企业微信及包名含 `mms` 的短信应用接收系统通知，在本机筛选、去重和保存。首页集中查看高优消息、截止事项和跨群日报。项目采用 [Apache-2.0](LICENSE) 开源协议。
 
