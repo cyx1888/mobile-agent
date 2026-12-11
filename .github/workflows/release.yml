@@ -1,0 +1,61 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Prepare Android SDK and Gradle Wrapper
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          chmod +x gradlew
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+      - name: Build and verify signed Release APK
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          : "${KEYSTORE_BASE64:?Configure the KEYSTORE_BASE64 secret}"
+          : "${KEYSTORE_PASSWORD:?Configure the KEYSTORE_PASSWORD secret}"
+          : "${KEY_ALIAS:?Configure the KEY_ALIAS secret}"
+          : "${KEY_PASSWORD:?Configure the KEY_PASSWORD secret}"
+          umask 077
+          export KEYSTORE_PATH="$RUNNER_TEMP/notiradar-release.jks"
+          trap 'rm -f -- "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          test -s "$KEYSTORE_PATH"
+          ./gradlew assembleRelease
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          mkdir -p dist
+          cp "$apk" "dist/NotiRadar-$GITHUB_REF_NAME.apk"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/NotiRadar-$GITHUB_REF_NAME.apk" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

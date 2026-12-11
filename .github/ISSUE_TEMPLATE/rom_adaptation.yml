@@ -1,0 +1,58 @@
+name: 国产 ROM 适配
+description: 反馈通知监听、后台值守或微信和 QQ 通知解析问题
+title: '[ROM] '
+body:
+  - type: dropdown
+    id: manufacturer
+    attributes:
+      label: 手机厂商
+      options:
+        - 小米 / Redmi / POCO
+        - 华为 / 荣耀
+        - OPPO / 一加 / realme
+        - vivo / iQOO
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: 机型、Android 和 ROM 版本
+      placeholder: 机型、Android 版本、澎湃 OS / HarmonyOS / ColorOS / OriginOS 版本
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: NotiRadar 版本
+      placeholder: v0.1.0 Release
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类型
+      multiple: true
+      options:
+        - 通知使用权无法开启或监听未连接
+        - 熄屏 / 划掉后台后断连
+        - 微信通知漏收或解析异常
+        - QQ 通知漏收或解析异常
+        - 其他应用通知异常
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: 复现与后台设置
+      description: 说明通知栏是否出现原通知、微信或 QQ 版本、群免打扰、系统静音、自启动、电池优化、最近任务加锁和前台值守的状态。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 脱敏诊断
+      description: 粘贴「设置 → 诊断与演示 → 复制脱敏诊断信息」的输出。若能复现，分别注明异常前后的状态。
+      render: text
+    validations:
+      required: true

@@ -1,0 +1,40 @@
+name: 问题反馈
+description: 提交可复现的功能问题、崩溃或使用异常
+title: '[问题] '
+body:
+  - type: input
+    id: app-version
+    attributes:
+      label: NotiRadar 版本
+      placeholder: v0.1.0 Release 或 Debug APK 的构建编号
+    validations:
+      required: true
+  - type: input
+    id: android-version
+    attributes:
+      label: Android 版本
+      placeholder: Android 15
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 手机厂商和型号
+      placeholder: 小米 14
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤、预期和实际结果
+      placeholder: 说明从哪个页面开始、做了什么操作、结果是什么以及问题出现的频率。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 脱敏诊断
+      description: 在 App 中打开「设置 → 诊断与演示 → 复制脱敏诊断信息」，将输出粘贴到此处。如果无法进入设置，请注明。
+      render: text
+    validations:
+      required: true
