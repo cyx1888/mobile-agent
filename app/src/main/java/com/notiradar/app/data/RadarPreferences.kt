@@ -40,6 +40,7 @@ class RadarPreferences(context: Context) {
     private val retentionKey = stringPreferencesKey("history_retention")
     private val onboardingDone = booleanPreferencesKey("onboarding_finished")
     private val keepAlive = booleanPreferencesKey("keep_alive_enabled")
+    private val notificationPermissionRequested = booleanPreferencesKey("notification_permission_requested")
     private val promptPrice = doublePreferencesKey("digest_prompt_price")
     private val completionPrice = doublePreferencesKey("digest_completion_price")
     private val cipher = ApiKeyCipher()
@@ -61,6 +62,13 @@ class RadarPreferences(context: Context) {
 
     suspend fun setKeepAlive(enabled: Boolean) {
         store.edit { it[keepAlive] = enabled }
+    }
+
+    suspend fun hasRequestedNotificationPermission(): Boolean =
+        store.data.first()[notificationPermissionRequested] == true
+
+    suspend fun recordNotificationPermissionRequest() {
+        store.edit { it[notificationPermissionRequested] = true }
     }
 
     fun refreshLocalDay() {

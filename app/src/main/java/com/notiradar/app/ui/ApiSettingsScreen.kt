@@ -121,7 +121,7 @@ internal fun ApiSettingsScreen(
         }
         OutlinedTextField(
             value = draft.baseUrl, onValueChange = { draft = draft.copy(baseUrl = it) },
-            label = { Text("Base URL") }, enabled = !loading, singleLine = true,
+            label = { Text("接口地址（Base URL）") }, enabled = !loading, singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth(),
         )

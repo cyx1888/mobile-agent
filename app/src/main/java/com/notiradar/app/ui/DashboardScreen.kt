@@ -154,7 +154,7 @@ internal fun DashboardScreen(
             if (priority.isEmpty()) item(key = "priority-empty") { EmptyCard("暂无提及消息或 VIP 消息。") }
             items(if (showAllPriority) priority else priority.take(3), key = { "priority-${it.id}" }) { notification ->
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                    NotificationContent(notification, highlight = true)
+                    NotificationContent(notification, highlight = true, modifier = Modifier.padding(14.dp))
                 }
             }
             if (priority.size > 3) item(key = "priority-more") {
@@ -292,7 +292,7 @@ private fun digestMarkdown(report: DigestReport): String = buildString {
 }
 
 @Composable
-internal fun NotificationContent(notification: RawNotification, highlight: Boolean, modifier: Modifier = Modifier.padding(14.dp)) {
+internal fun NotificationContent(notification: RawNotification, highlight: Boolean, modifier: Modifier = Modifier) {
     val app = NotificationSource.entries.firstOrNull { it.id == notification.sourceApp }?.displayName
         ?: notification.sourceApp
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {

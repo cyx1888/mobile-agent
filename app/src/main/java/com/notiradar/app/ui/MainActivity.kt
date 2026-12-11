@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
     private var permissions by mutableStateOf(PermissionStatus())
     private var pendingCalendarId: Long? = null
     private var confirmCalendarId by mutableStateOf<Long?>(null)
-    private var requestedPostNotifications = false
+    private var notificationRequestInProgress = false
 
     private val calendar = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val id = pendingCalendarId
@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        notificationRequestInProgress = false
         refreshPermissions()
     }
 
@@ -75,7 +76,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         pendingCalendarId = savedInstanceState?.getLong(CALENDAR_PENDING)?.takeIf { it > 0 }
         confirmCalendarId = savedInstanceState?.getLong(CALENDAR_CONFIRM)?.takeIf { it > 0 }
-        requestedPostNotifications = savedInstanceState?.getBoolean(NOTIFICATION_REQUESTED) ?: false
         enableEdgeToEdge()
         refreshPermissions()
         lifecycleScope.launch {
@@ -100,7 +100,6 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         pendingCalendarId?.let { outState.putLong(CALENDAR_PENDING, it) }
         confirmCalendarId?.let { outState.putLong(CALENDAR_CONFIRM, it) }
-        outState.putBoolean(NOTIFICATION_REQUESTED, requestedPostNotifications)
     }
 
     @Composable
@@ -204,11 +203,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refreshPermissions() {
+        val visible = NotificationManagerCompat.from(this).areNotificationsEnabled()
         permissions = PermissionStatus(
             notificationAccess = hasNotificationAccess(this),
             batteryExempt = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
-            visibleNotifications = NotificationManagerCompat.from(this).areNotificationsEnabled(),
+            visibleNotifications = visible,
         )
+        RadarKeepAliveService.updateNotificationVisibility(visible)
     }
 
     private fun setKeepAlive(enabled: Boolean) {
@@ -216,6 +217,7 @@ class MainActivity : ComponentActivity() {
             try {
                 radar.preferences.setKeepAlive(enabled)
                 if (!enabled) stopService(Intent(this@MainActivity, RadarKeepAliveService::class.java))
+                else if (!permissions.visibleNotifications) requestNotificationVisibility()
             } catch (_: IOException) {
                 toast("暂时无法保存值守设置。")
             }
@@ -238,22 +240,39 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestNotificationVisibility() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED &&
-            (!requestedPostNotifications || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
-        ) {
-            requestedPostNotifications = true
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        if (notificationRequestInProgress) return
+        notificationRequestInProgress = true
+        lifecycleScope.launch {
+            var launched = false
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                    (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) ||
+                        !radar.preferences.hasRequestedNotificationPermission())
+                ) {
+                    radar.preferences.recordNotificationPermissionRequest()
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        launched = true
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                } else {
+                    openAppNotificationSettings()
+                }
+            } catch (_: IOException) {
+                openAppNotificationSettings()
+            } finally {
+                if (!launched) notificationRequestInProgress = false
+            }
         }
     }
 
+    private fun openAppNotificationSettings() {
+        openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+    }
+
     private fun requestBatteryExemption() {
-        if (!tryStart(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri()))) {
-            openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-        }
+        openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 
     private fun openReminderSettings() {
@@ -266,8 +285,10 @@ class MainActivity : ComponentActivity() {
 
     private fun copySensitiveText(label: String, text: String) {
         val clip = ClipData.newPlainText(label, text)
-        clip.description.extras = PersistableBundle().apply {
-            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            clip.description.extras = PersistableBundle().apply {
+                putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
         }
         getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
     }
@@ -352,6 +373,5 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val CALENDAR_PENDING = "calendar_pending"
         const val CALENDAR_CONFIRM = "calendar_confirm"
-        const val NOTIFICATION_REQUESTED = "notification_requested"
     }
 }

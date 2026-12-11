@@ -1,8 +1,6 @@
 # NotiRadar
 
-<!-- CI Badge 占位。发布仓库后，将 OWNER/NotiRadar 替换为实际仓库并启用下方徽章。
-[![Android CI](https://github.com/OWNER/NotiRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/NotiRadar/actions/workflows/ci.yml)
--->
+[![Android CI](https://github.com/cyx1888/NotiRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/cyx1888/NotiRadar/actions/workflows/ci.yml)
 
 NotiRadar 是 Android 通知整理工具。v0.1 内测版从微信、QQ、钉钉、企业微信及包名含 `mms` 的短信应用接收系统通知，在本机筛选、去重和保存。首页集中查看高优消息、截止事项和跨群日报。项目采用 [Apache-2.0](LICENSE) 开源协议。
 
@@ -40,6 +38,8 @@ API Key 由 Android Keystore 中的 AES-GCM 密钥加密，DataStore 保存密�
 - 设置底部「诊断与演示」可注入 10 条模拟消息并检查实际保存和拦截数量。在首页生成简报后，可继续验证任务溯源和日历交接。复制诊断会提供设备、通知权限、连接状态和最近 3 条通知的字段结构，群名、发送人和正文会被替换为脱敏占位。
 
 ## 高校内测反馈
+
+完整的模拟消息测试、厂商保活验收和反馈步骤见 [高校内测手册](docs/TESTING_GUIDE.md)。
 
 在仓库的 **Issues → New issue** 选择「问题反馈」或「国产 ROM 适配」。附上 App 版本、Android 和 ROM 版本、手机厂商型号、复现步骤，以及设置中「复制脱敏诊断信息」的输出。反馈通知漏收时，注明微信或 QQ 的原通知是否曾出现在系统通知栏。更多协作说明见 [CONTRIBUTING.md](CONTRIBUTING.md)，版本变更见 [CHANGELOG.md](CHANGELOG.md)。
 

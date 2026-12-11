@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 
 class DigestClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_TIME_CHANGED && intent.action != Intent.ACTION_TIMEZONE_CHANGED) return
         val radar = context.applicationContext as RadarApplication
         val pending = goAsync()
         radar.backgroundScope.launch {

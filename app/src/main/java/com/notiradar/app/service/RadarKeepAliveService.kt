@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 
 class RadarKeepAliveService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -88,6 +89,7 @@ class RadarKeepAliveService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        updateNotificationVisibility(manager.areNotificationsEnabled())
         observeState()
         return START_STICKY
     }
@@ -100,11 +102,12 @@ class RadarKeepAliveService : Service() {
                 RadarNotificationListenerService.connected,
                 radar.preferences.noiseToday,
                 radar.pendingCount,
+                notificationVisibility,
                 ::Snapshot,
             ).collect { state ->
                 if (!state.enabled || !hasNotificationAccess(this@RadarKeepAliveService)) {
                     stopSelf()
-                } else if (manager.areNotificationsEnabled()) {
+                } else if (state.visible && manager.areNotificationsEnabled()) {
                     val counts = getString(R.string.keep_alive_counts, state.noise, state.pending)
                     val text = if (state.connected) counts else getString(R.string.keep_alive_reconnecting, counts)
                     manager.notify(NOTIFICATION_ID, buildNotification(text))
@@ -113,7 +116,7 @@ class RadarKeepAliveService : Service() {
         }
         midnight?.cancel()
         midnight = scope.launch {
-            while (true) {
+            while (isActive) {
                 radar.preferences.refreshLocalDay()
                 val now = ZonedDateTime.now()
                 val nextDay = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
@@ -166,7 +169,9 @@ class RadarKeepAliveService : Service() {
         super.onDestroy()
     }
 
-    private data class Snapshot(val enabled: Boolean, val connected: Boolean, val noise: Int, val pending: Int)
+    private data class Snapshot(
+        val enabled: Boolean, val connected: Boolean, val noise: Int, val pending: Int, val visible: Boolean,
+    )
 
     companion object {
         private const val TAG = "RadarKeepAlive"
@@ -174,6 +179,11 @@ class RadarKeepAliveService : Service() {
         private const val NOTIFICATION_ID = 2401
         private const val ACTION_STOP = "com.notiradar.app.STOP_KEEP_ALIVE"
         private val active = MutableStateFlow(false)
+        private val notificationVisibility = MutableStateFlow(false)
         val running = active.asStateFlow()
+
+        internal fun updateNotificationVisibility(visible: Boolean) {
+            notificationVisibility.value = visible
+        }
     }
 }

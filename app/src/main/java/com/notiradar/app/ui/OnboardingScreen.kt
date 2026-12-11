@@ -61,6 +61,10 @@ internal fun OnboardingScreen(
     FormPage(if (initialRun) "开始使用 NotiRadar" else "权限与保活", onBack) {
         StatusTag("第 ${index + 1} / ${steps.size} 步", positive = false)
         SectionHeading(step.title)
+        if (!status.visibleNotifications && (initialRun || step == GuideStep.POWER)) {
+            Text("允许通知后，才能在通知栏看到值守状态和日报提醒。", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = onPostNotifications) { Text("开启通知显示权限") }
+        }
         when (step) {
             GuideStep.RESTRICTIONS -> {
                 Text("若侧载安装后通知使用权开关不可用，先在应用详情中允许受限设置。")
@@ -77,7 +81,7 @@ internal fun OnboardingScreen(
             GuideStep.POWER -> {
                 StatusTag(if (status.batteryExempt) "已关闭电池优化" else "电池优化仍开启", status.batteryExempt)
                 Text("如后台捕获经常中断，可为 NotiRadar 关闭电池优化。")
-                if (!status.batteryExempt) OutlinedButton(onClick = onBattery) { Text("关闭电池优化") }
+                if (!status.batteryExempt) OutlinedButton(onClick = onBattery) { Text("打开电池优化设置") }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("前台值守", style = MaterialTheme.typography.titleSmall)
@@ -92,9 +96,6 @@ internal fun OnboardingScreen(
                         onCheckedChange = onKeepAlive,
                         modifier = Modifier.semantics { contentDescription = "前台值守" },
                     )
-                }
-                if (!status.visibleNotifications) {
-                    OutlinedButton(onClick = onPostNotifications) { Text("允许展示值守通知") }
                 }
             }
             GuideStep.DEVICE -> {

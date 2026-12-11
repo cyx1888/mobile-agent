@@ -2,7 +2,6 @@ package com.notiradar.app.service
 
 import android.database.sqlite.SQLiteException
 import android.content.Context
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -51,7 +50,7 @@ class RadarNotificationListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         connection.value = false
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || pendingRebind != null) return
+        if (pendingRebind != null) return
         val previousConnection = connectedAt
         connectedAt = null
         if (previousConnection != null &&
@@ -89,7 +88,7 @@ class RadarNotificationListenerService : NotificationListenerService() {
         val connected = connection.asStateFlow()
 
         internal fun recoverIfDisconnected(context: Context) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || connection.value || pendingRebind != null) return
+            if (connection.value || pendingRebind != null) return
             if (!hasNotificationAccess(context)) return
             val now = SystemClock.elapsedRealtime()
             if (requestedAt?.let { now - it < INITIAL_DELAY_MS } == true) return

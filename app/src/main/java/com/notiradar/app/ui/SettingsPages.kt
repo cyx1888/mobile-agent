@@ -121,7 +121,7 @@ internal fun CapturesScreen(repository: NotificationRepository, onBack: () -> Un
                 }
             }
             items(notifications, key = { it.id }) { row ->
-                Card(Modifier.fillMaxWidth()) { NotificationContent(row, highlight = false) }
+                Card(Modifier.fillMaxWidth()) { NotificationContent(row, highlight = false, modifier = Modifier.padding(14.dp)) }
             }
         }
     }

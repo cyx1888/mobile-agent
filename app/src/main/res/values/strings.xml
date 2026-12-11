@@ -1,18 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NotiRadar</string>
-    <string name="access_granted">通知使用权已开启</string>
-    <string name="access_missing">通知使用权未开启</string>
-    <string name="access_revoked">请重新开启通知使用权以恢复捕获。已保存的记录仍可查看。</string>
-    <string name="restricted_settings_hint">Android 13 及以上侧载安装后，若通知使用权开关不可用，请打开应用详情页，点击右上角 ⋮ → 允许受限设置。</string>
-    <string name="open_app_details">打开应用详情页</string>
-    <string name="open_notification_access">打开通知使用权设置</string>
     <string name="settings_unavailable">此设备无法打开对应的设置页面。</string>
-    <string name="recent_notifications">最新通知</string>
-    <string name="empty_notifications">暂无记录。开启通知使用权后，可用另一台设备发送微信或 QQ 消息验证。</string>
-    <string name="conversation">群名或会话：%1$s</string>
-    <string name="sender">发送人：%1$s</string>
-    <string name="unknown_value">未知</string>
     <string name="keep_alive_channel">值守状态</string>
     <string name="keep_alive_title">情报官值守中</string>
     <string name="keep_alive_starting">正在连接通知监听服务</string>
