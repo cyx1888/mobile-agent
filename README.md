@@ -2,12 +2,12 @@
 
 [![Android CI](https://github.com/cyx1888/mobile-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/cyx1888/mobile-agent/actions/workflows/ci.yml)
 
-NotiRadar 是 Android 通知整理工具。v0.1 内测版从微信、QQ、钉钉、企业微信及包名含 `mms` 的短信应用接收系统通知，在本机筛选、去重和保存。首页集中查看高优消息、截止事项和跨群日报。项目采用 [Apache-2.0](LICENSE) 开源协议。
+NotiRadar 是 Android 通知整理工具。v0.2.0 内测版从微信、QQ、钉钉、企业微信及包名含 `mms` 的短信应用接收系统通知，在本机筛选、去重和保存。首页集中查看高优消息、截止事项和跨群日报。项目采用 [Apache-2.0](LICENSE) 开源协议。
 
 ## 从 GitHub Releases 安装
 
-1. 打开项目 GitHub 仓库的 **Releases**，进入 `v0.1.0`。
-2. 在 **Assets** 下载 `NotiRadar-v0.1.0.apk`，传到 Android 8.0 或以上的手机并打开。若系统提示，请允许当前安装来源安装应用。
+1. 打开项目 GitHub 仓库的 **Releases**，选择已发布的版本。
+2. 在 **Assets** 下载对应版本的 `NotiRadar-v<版本号>.apk`，传到 Android 8.0 或以上的手机并打开。若系统提示，请允许当前安装来源安装应用。
 3. 启动 App 并按引导授权。后续覆盖升级需要使用同一签名。如果手机装有其他证书签名的测试包，切换版本前先导出需要保留的日报，卸载旧包会删除其本地数据。
 
 ## 首次 10 秒体验
@@ -125,7 +125,7 @@ GitHub 仓库的 **Settings → Secrets and variables → Actions** 需要配置
 | `KEY_ALIAS` | 签名条目别名 |
 | `KEY_PASSWORD` | 签名条目密码 |
 
-签名工作流在运行器临时目录解码密钥库并设置 `KEYSTORE_PATH`。GitHub 提供发布所需的 `GITHUB_TOKEN`，工作流的发布任务声明了 `contents: write`。推送 `v0.1.0` 等 `v*` 标签后，工作流会运行测试、校验 Release APK 签名，并将安装包附到对应 GitHub Release。任一签名 Secret 缺失时，标签构建会在发布前报错。
+签名工作流在运行器临时目录解码密钥库并设置 `KEYSTORE_PATH`。GitHub 提供发布所需的 `GITHUB_TOKEN`，工作流的发布任务声明了 `contents: write`。推送 `v0.2.0` 等 `v*` 标签后，工作流会运行测试、校验 Release APK 签名，并将安装包附到对应 GitHub Release。任一签名 Secret 缺失时，标签构建会在发布前报错。
 
 ## 真机验收
 
