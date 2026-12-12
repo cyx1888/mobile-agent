@@ -151,7 +151,7 @@ internal fun ApiSettingsScreen(
         )
     }
 
-    FormPage("AI 与定时", ::requestExit, bottomBar = {
+    FormPage("API配置与定时提炼", ::requestExit, bottomBar = {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (message.text.isNotEmpty()) {
                 Text(message.text, color = if (message.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
@@ -163,7 +163,7 @@ internal fun ApiSettingsScreen(
             ) { Text("保存设置") }
         }
     }) {
-        SectionHeading("模型接口")
+        SectionHeading("API 配置")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DigestProvider.entries.forEach { provider ->
                 FilterChip(

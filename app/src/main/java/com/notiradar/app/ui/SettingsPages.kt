@@ -85,7 +85,7 @@ internal fun SettingsMenu(
     localDataContent: @Composable () -> Unit,
 ) {
     FormPage("设置", onBack) {
-        SettingLink("AI 与定时", "配置模型接口、密钥和自动提炼时间", onApi)
+        SettingLink("API配置与定时提炼", "配置模型接口、密钥和自动提炼时间", onApi)
         SettingLink("使用统计", "查看已保存简报的 Token 用量", onUsage)
         SettingLink("VIP 与黑名单", "管理关键联系人、关键词和屏蔽群", onRules)
         SettingLink("权限与保活", "通知使用权、前台值守和机型引导", onGuide)
