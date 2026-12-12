@@ -3,6 +3,7 @@
 package com.notiradar.app.ui
 
 import android.app.TimePickerDialog
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -60,15 +61,23 @@ internal fun ApiSettingsScreen(
     var key by remember { mutableStateOf("") }
     var clearKey by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
+    var showExit by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf(FormMessage("", false)) }
     val sameEndpoint = original.hasApiKey && draft.baseUrl.trim().trimEnd('/') == original.baseUrl
+
+    fun requestExit() {
+        if (loading) return
+        if (draft != original || key.isNotEmpty() || clearKey) showExit = true else onBack()
+    }
+
+    BackHandler { requestExit() }
 
     fun updateDraft(settings: DigestSettings) {
         draft = settings
         message = FormMessage("", false)
     }
 
-    fun doAction(test: Boolean) {
+    fun doAction(test: Boolean, exitAfterSave: Boolean = false) {
         if (loading) return
         loading = true
         message = FormMessage(if (test) "正在测试连接…" else "正在保存…", false)
@@ -82,6 +91,7 @@ internal fun ApiSettingsScreen(
                     key = ""
                     clearKey = false
                     message = FormMessage("设置已保存。", false)
+                    if (exitAfterSave) onBack()
                 }
             } catch (failure: DigestHttpException) {
                 val problem = when (failure.status) {
@@ -102,7 +112,26 @@ internal fun ApiSettingsScreen(
         }
     }
 
-    FormPage("AI 与定时", onBack, bottomBar = {
+    if (showExit) {
+        SettingsConfirmation(
+            title = "保存本次修改？",
+            description = "API 配置或定时提炼设置有未保存的修改。",
+            cancelLabel = "放弃修改",
+            confirmLabel = "保存并退出",
+            onDismiss = { showExit = false },
+            onCancel = {
+                showExit = false
+                onBack()
+            },
+            onConfirm = {
+                showExit = false
+                doAction(test = false, exitAfterSave = true)
+            },
+            showContinue = true,
+        )
+    }
+
+    FormPage("AI 与定时", ::requestExit, bottomBar = {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (message.text.isNotEmpty()) {
                 Text(message.text, color = if (message.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
