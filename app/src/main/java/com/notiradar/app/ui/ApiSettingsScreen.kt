@@ -62,7 +62,9 @@ internal fun ApiSettingsScreen(
     var clearKey by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var showExit by remember { mutableStateOf(false) }
+    var pendingProvider by remember { mutableStateOf<DigestProvider?>(null) }
     var message by remember { mutableStateOf(FormMessage("", false)) }
+    val selectedProvider = DigestProvider.matching(draft)
     val sameEndpoint = original.hasApiKey && draft.baseUrl.trim().trimEnd('/') == original.baseUrl
 
     fun requestExit() {
@@ -130,6 +132,24 @@ internal fun ApiSettingsScreen(
             showContinue = true,
         )
     }
+    pendingProvider?.let { provider ->
+        SettingsConfirmation(
+            title = "切换到${provider.label}？",
+            description = "将替换当前地址和模型，清空正在输入的密钥。保存新地址后会移除旧接口的密钥。",
+            cancelLabel = "取消",
+            confirmLabel = "确认切换",
+            onDismiss = { pendingProvider = null },
+            onConfirm = {
+                val custom = provider == DigestProvider.CUSTOM && DigestProvider.matching(original) == provider
+                val baseUrl = if (custom) original.baseUrl else provider.baseUrl
+                val model = if (custom) original.model else provider.model
+                updateDraft(draft.copy(baseUrl = baseUrl, model = model))
+                key = ""
+                clearKey = false
+                pendingProvider = null
+            },
+        )
+    }
 
     FormPage("AI 与定时", ::requestExit, bottomBar = {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -147,12 +167,11 @@ internal fun ApiSettingsScreen(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DigestProvider.entries.forEach { provider ->
                 FilterChip(
-                    selected = draft.baseUrl == provider.baseUrl && draft.model == provider.model,
+                    selected = selectedProvider == provider,
                     label = { Text(provider.label) },
                     enabled = !loading,
                     onClick = {
-                        if (draft.baseUrl != provider.baseUrl) key = ""
-                        updateDraft(draft.copy(baseUrl = provider.baseUrl, model = provider.model))
+                        if (provider != selectedProvider) pendingProvider = provider
                     },
                 )
             }
