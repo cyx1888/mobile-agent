@@ -52,6 +52,7 @@ import java.io.IOException
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val updates by lazy { AppUpdates(this) }
     private val radar get() = application as RadarApplication
     private var permissions by mutableStateOf(PermissionStatus())
     private var pendingCalendarId: Long? = null
@@ -93,6 +94,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         refreshPermissions()
         radar.preferences.refreshLocalDay()
+        lifecycleScope.launch { updates.check(manual = false) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -144,6 +146,7 @@ class MainActivity : ComponentActivity() {
                     onUsage = { page = Page.USAGE }, onRules = { page = Page.RULES },
                     onGuide = { page = Page.GUIDE }, onCaptures = { page = Page.CAPTURES },
                     localDataContent = {
+                        updates.Settings { lifecycleScope.launch { updates.check(manual = true) } }
                         val retention by radar.preferences.historyRetention.collectAsStateWithLifecycle(HistoryRetention.THIRTY_DAYS)
                         LocalDataControls(
                             retention = retention,
@@ -194,6 +197,11 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+            }
+        }
+        if ((shown == Page.HOME || shown == Page.MENU) && confirmCalendarId == null) {
+            updates.Prompt { url ->
+                if (!tryStart(Intent(Intent.ACTION_VIEW, url.toUri()))) toast("无法打开浏览器，请检查浏览器设置。")
             }
         }
         confirmCalendarId?.let { id ->
