@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.notiradar.app.data.DigestTokenUsage
 import com.notiradar.app.data.NotificationRepository
 import com.notiradar.app.data.VipRule
 import kotlinx.coroutines.launch
@@ -40,6 +41,7 @@ import kotlinx.coroutines.launch
 internal fun PageLayout(
     title: String,
     onBack: (() -> Unit)?,
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
@@ -51,13 +53,19 @@ internal fun PageLayout(
                 },
             )
         },
+        bottomBar = bottomBar,
         content = content,
     )
 }
 
 @Composable
-internal fun FormPage(title: String, onBack: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
-    PageLayout(title, onBack) { insets ->
+internal fun FormPage(
+    title: String,
+    onBack: (() -> Unit)?,
+    bottomBar: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    PageLayout(title, onBack, bottomBar) { insets ->
         Column(
             modifier = Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -70,17 +78,30 @@ internal fun FormPage(title: String, onBack: (() -> Unit)?, content: @Composable
 internal fun SettingsMenu(
     onBack: () -> Unit,
     onApi: () -> Unit,
+    onUsage: () -> Unit,
     onRules: () -> Unit,
     onGuide: () -> Unit,
     onCaptures: () -> Unit,
     localDataContent: @Composable () -> Unit,
 ) {
     FormPage("设置", onBack) {
-        SettingLink("AI 与定时", "模型、API Key、提炼时间和 Token 用量", onApi)
+        SettingLink("AI 与定时", "配置模型接口、密钥和自动提炼时间", onApi)
+        SettingLink("使用统计", "查看已保存简报的 Token 用量", onUsage)
         SettingLink("VIP 与黑名单", "管理关键联系人、关键词和屏蔽群", onRules)
         SettingLink("权限与保活", "通知使用权、前台值守和机型引导", onGuide)
         SettingLink("历史消息搜索", "按正文、群名或发送人检索本机记录", onCaptures)
         localDataContent()
+    }
+}
+
+@Composable
+internal fun UsageScreen(usage: DigestTokenUsage, onBack: () -> Unit) {
+    FormPage("使用统计", onBack) {
+        SectionHeading("累计 Token 用量")
+        Text("输入  ${usage.prompt}")
+        Text("输出  ${usage.completion}")
+        Text("合计  ${usage.prompt + usage.completion}", style = MaterialTheme.typography.titleMedium)
+        Text("仅统计已保存简报中接口返回的用量。", style = MaterialTheme.typography.bodySmall)
     }
 }
 

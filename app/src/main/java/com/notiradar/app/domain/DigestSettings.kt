@@ -17,8 +17,6 @@ data class DigestSettings(
     val slots: Map<DigestSlot, SlotSettings> = DigestSlot.entries.associateWith {
         SlotSettings(true, it.defaultTime)
     },
-    val promptPrice: Double? = null,
-    val completionPrice: Double? = null,
 )
 
 data class DigestEndpoint(val baseUrl: String, val model: String, val apiKey: String) {

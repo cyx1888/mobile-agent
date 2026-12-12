@@ -43,7 +43,6 @@ import com.notiradar.app.R
 import com.notiradar.app.RadarApplication
 import com.notiradar.app.data.DdlItem
 import com.notiradar.app.data.DigestTokenUsage
-import com.notiradar.app.domain.DigestSettings
 import com.notiradar.app.domain.HistoryRetention
 import com.notiradar.app.service.RadarKeepAliveService
 import com.notiradar.app.service.RadarNotificationListenerService
@@ -141,7 +140,8 @@ class MainActivity : ComponentActivity() {
                     onShareDigest = ::shareDigest,
                 )
                 Page.MENU -> SettingsMenu(
-                    onBack = back, onApi = { page = Page.API }, onRules = { page = Page.RULES },
+                    onBack = back, onApi = { page = Page.API },
+                    onUsage = { page = Page.USAGE }, onRules = { page = Page.RULES },
                     onGuide = { page = Page.GUIDE }, onCaptures = { page = Page.CAPTURES },
                     localDataContent = {
                         val retention by radar.preferences.historyRetention.collectAsStateWithLifecycle(HistoryRetention.THIRTY_DAYS)
@@ -157,9 +157,14 @@ class MainActivity : ComponentActivity() {
                     },
                 )
                 Page.API -> {
-                    val settings by radar.preferences.digestSettings.collectAsStateWithLifecycle(DigestSettings())
+                    val settings by radar.preferences.digestSettings.collectAsStateWithLifecycle(null)
+                    settings?.let {
+                        ApiSettingsScreen(it, back, radar.preferences::saveDigestSettings, radar::testDigestConnection)
+                    }
+                }
+                Page.USAGE -> {
                     val usage by radar.tokenUsage.collectAsStateWithLifecycle(DigestTokenUsage())
-                    ApiSettingsScreen(settings, usage, back, radar.preferences::saveDigestSettings, radar::testDigestConnection)
+                    UsageScreen(usage, back)
                 }
                 Page.RULES -> {
                     val rules by radar.rules.collectAsStateWithLifecycle(emptyList())
@@ -368,7 +373,7 @@ class MainActivity : ComponentActivity() {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
     }
 
-    private enum class Page { HOME, MENU, API, RULES, GUIDE, CAPTURES }
+    private enum class Page { HOME, MENU, API, USAGE, RULES, GUIDE, CAPTURES }
 
     private companion object {
         const val CALENDAR_PENDING = "calendar_pending"

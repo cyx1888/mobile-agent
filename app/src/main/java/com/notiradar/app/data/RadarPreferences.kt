@@ -2,7 +2,6 @@ package com.notiradar.app.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -41,8 +40,6 @@ class RadarPreferences(context: Context) {
     private val onboardingDone = booleanPreferencesKey("onboarding_finished")
     private val keepAlive = booleanPreferencesKey("keep_alive_enabled")
     private val notificationPermissionRequested = booleanPreferencesKey("notification_permission_requested")
-    private val promptPrice = doublePreferencesKey("digest_prompt_price")
-    private val completionPrice = doublePreferencesKey("digest_completion_price")
     private val cipher = ApiKeyCipher()
     private val localDay = MutableStateFlow(LocalDate.now())
 
@@ -106,8 +103,6 @@ class RadarPreferences(context: Context) {
         val normalizedUrl = validateEndpoint(settings, newKey)
         val model = settings.model.trim()
         val secret = newKey.trim()
-        val prices = listOfNotNull(settings.promptPrice, settings.completionPrice)
-        require(prices.all { it.isFinite() && it >= 0 }) { "单价须为非负数字。" }
         val ciphertext = if (secret.isNotEmpty() && !clearKey) {
             withContext(Dispatchers.IO) { cipher.encrypt(secret) }
         } else {
@@ -118,8 +113,6 @@ class RadarPreferences(context: Context) {
             if (ciphertext != null) it[encryptedKey] = ciphertext
             it[baseUrlKey] = normalizedUrl
             it[modelKey] = model
-            if (settings.promptPrice != null) it[promptPrice] = settings.promptPrice else it.remove(promptPrice)
-            if (settings.completionPrice != null) it[completionPrice] = settings.completionPrice else it.remove(completionPrice)
             settings.slots.forEach { (slot, config) ->
                 it[slotEnabled(slot)] = config.enabled
                 it[slotMinute(slot)] = config.time.toSecondOfDay() / 60
@@ -169,8 +162,6 @@ class RadarPreferences(context: Context) {
                 time = minute?.let { LocalTime.ofSecondOfDay(it * 60L) } ?: slot.defaultTime,
             )
         },
-        promptPrice = values[promptPrice],
-        completionPrice = values[completionPrice],
     )
 
     private fun slotEnabled(slot: DigestSlot) = booleanPreferencesKey("digest_enabled_${slot.name}")
