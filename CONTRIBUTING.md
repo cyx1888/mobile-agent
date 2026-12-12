@@ -19,3 +19,15 @@ chmod +x gradlew
 5. 发起 Pull Request，说明复现方式、改动效果及测试结果。界面改动可附上深色和浅色截图。
 
 本地提交源代码、测试、必要的资源与配置。签名文件、配置密钥、API Key、真实消息和构建产物应保存在仓库外或被忽略。发布签名和 GitHub Secrets 的配置见 [README](README.md)。
+
+## 回退单个功能
+
+先在干净的工作区切到 `main` 并同步远端，用 `git log --oneline` 找到对应的功能提交。以回退自动更新为例。
+
+```bash
+git switch main
+git pull --ff-only
+git revert 187bb7d
+```
+
+确认构建和测试通过后，执行 `git push origin main`。回退会新增一条提交，保留原有历史。
