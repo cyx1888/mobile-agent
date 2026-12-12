@@ -136,7 +136,7 @@ internal fun ApiSettingsScreen(
             value = key, onValueChange = { key = it; clearKey = false },
             label = { Text(if (sameEndpoint && !clearKey) "API Key（留空保留）" else "API Key") },
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
             enabled = !loading, singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
         if (sameEndpoint && !clearKey) TextButton(
