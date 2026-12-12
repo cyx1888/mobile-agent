@@ -6,13 +6,16 @@ import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -190,6 +193,48 @@ internal fun ApiSettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun SettingsConfirmation(
+    title: String,
+    description: String,
+    cancelLabel: String,
+    confirmLabel: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit = onDismiss,
+    showContinue: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(description) },
+        confirmButton = {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.error),
+                    contentPadding = PaddingValues(0.dp),
+                ) { Text(cancelLabel) }
+                if (showContinue) {
+                    TextButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurfaceVariant),
+                        contentPadding = PaddingValues(0.dp),
+                    ) { Text("继续编辑") }
+                }
+                Button(
+                    onClick = onConfirm,
+                    modifier = Modifier.weight(1.25f),
+                    contentPadding = PaddingValues(4.dp),
+                ) { Text(confirmLabel) }
+            }
+        },
+    )
 }
 
 private data class FormMessage(val text: String, val error: Boolean)
